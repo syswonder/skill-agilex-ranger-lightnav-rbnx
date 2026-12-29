@@ -1,0 +1,26 @@
+# robonix/skill/lightnav/task — set, read, or stop the natural-language
+# navigation instruction executed by a remote LightNav-0 policy.
+#
+# This is a skill contract, not a primitive one: the call is the user-invocable
+# intent ("drive to the water dispenser and stop"), and everything between the
+# instruction and the wheels -- the WebSocket client, the waypoint MPC, the two
+# local safety gates and the Ranger chassis guard -- is this skill's business.
+#
+# While the depth proximity gate is closed the task is halted and reported as
+# status=blocked (running=false), and get reports that state without asking the
+# model again.
+[contract]
+id = "robonix/skill/lightnav/task"
+version = "1"
+kind = "skill"
+idl = "lightnav_skill_control/srv/VlnTask.srv"
+description = "Drive the base toward a natural-language goal with a remote LightNav-0 policy. operation=set starts an instruction and blocks until it ends; get reads state without asking the model; stop retires the plan. Local depth and lidar gates can halt or damp motion regardless of the model's answer."
+
+[mode]
+type = "rpc"
+
+[semantics]
+# The instruction is durable state: it survives the call that set it, and every
+# subsequent frame is planned against it until it is replaced or stopped.
+stateless = false
+user_invocable = true

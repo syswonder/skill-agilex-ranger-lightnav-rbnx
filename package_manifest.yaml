@@ -1,0 +1,34 @@
+# skill-agilex-ranger-lightnav-rbnx — LightNav-0 language navigation skill.
+#
+# kind: skill (user-invocable atomic intent). Pilot calls
+# robonix/skill/lightnav/task with operation=set and a natural-language
+# instruction; get/stop are the same contract. Internally this skill owns the
+# whole command chain: the WebSocket client to the remote LightNav-0 server,
+# the upstream waypoint MPC, the two safety gates, and the Ranger chassis guard.
+#
+# The model itself is NOT in this repository. It runs as `lightnav-serve` on a
+# separate compute host; see docs/MODEL_SERVER.md for how to build and start it
+# and which address to point `server_url` at.
+manifestVersion: 1
+
+package:
+  name: robonix.skill.agilex.ranger_mini_v3.lightnav
+  version: 0.1.0
+  description: Language-conditioned navigation skill for the AgileX Ranger Mini V3, driving a remote LightNav-0 policy through two local safety gates.
+  license: Apache-2.0
+  tags: [skill, agilex, ranger, lightnav, vln, navigation, safety, ros2]
+  maintainers:
+    - wxf0705186 <wxf0705186@users.noreply.github.com>
+
+build: bash build.sh
+start: bash start.sh
+stop: bash stop.sh
+
+# Lifecycle is the shared robonix/lifecycle/driver contract (supplied by
+# robonix itself); only the skill's own capability is declared here.
+capabilities:
+  - name: robonix/skill/lightnav/task
+    transport: mcp
+    path: capabilities/task.v1.toml
+
+depends: []
